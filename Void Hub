@@ -1,0 +1,367 @@
+--// THE VOID HUB WITH KEY SYSTEM //--
+
+local KEY = "The Void Cult", "Void"
+
+if game.CoreGui:FindFirstChild("TheVoidHub") then
+    game.CoreGui.TheVoidHub:Destroy()
+end
+
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "TheVoidHub"
+gui.ResetOnSpawn = false
+
+-- KEY FRAME
+local keyFrame = Instance.new("Frame", gui)
+keyFrame.Size = UDim2.new(0, 320, 0, 150)
+keyFrame.Position = UDim2.new(0.35, 0, 0.3, 0)
+keyFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+
+local kc = Instance.new("UICorner", keyFrame)
+kc.CornerRadius = UDim.new(0, 10)
+
+local keyTitle = Instance.new("TextLabel", keyFrame)
+keyTitle.Size = UDim2.new(1, 0, 0, 30)
+keyTitle.Position = UDim2.new(0, 0, 0, 10)
+keyTitle.BackgroundTransparency = 1
+keyTitle.Text = "🔑 Enter Key From Our Discord! 🔐"
+keyTitle.TextColor3 = Color3.fromRGB(200,200,255)
+keyTitle.TextSize = 18
+keyTitle.Font = Enum.Font.GothamBold
+
+local keyBox = Instance.new("TextBox", keyFrame)
+keyBox.Size = UDim2.new(0, 260, 0, 30)
+keyBox.Position = UDim2.new(0.1, 0, 0.45, 0)
+keyBox.BackgroundColor3 = Color3.fromRGB(40,40,60)
+keyBox.Text = ""
+keyBox.PlaceholderText = "Enter key here..."
+keyBox.TextColor3 = Color3.fromRGB(255,255,255)
+
+local keyBtn = Instance.new("TextButton", keyFrame)
+keyBtn.Size = UDim2.new(0, 120, 0, 30)
+keyBtn.Position = UDim2.new(0.5, -60, 0.75, 0)
+keyBtn.Text = "Unlock"
+keyBtn.BackgroundColor3 = Color3.fromRGB(60,60,90)
+keyBtn.TextColor3 = Color3.fromRGB(255,255,255)
+
+-------------------------------------
+-- MAIN UI (hidden until key true)
+-------------------------------------
+
+local mainGui = Instance.new("Frame", gui)
+mainGui.Size = UDim2.new(0, 420, 0, 300)
+mainGui.Position = UDim2.new(0.35, 0, 0.25, 0)
+mainGui.BackgroundColor3 = Color3.fromRGB(10,10,10)
+mainGui.Visible = false
+
+local mc = Instance.new("UICorner", mainGui)
+mc.CornerRadius = UDim.new(0, 12)
+
+-- drag system
+local uis = game:GetService("UserInputService")
+local dragging, dragStart, startPos = false, nil, nil
+
+mainGui.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = i.Position
+        startPos = mainGui.Position
+        i.Changed:Connect(function()
+            if i.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+uis.InputChanged:Connect(function(i)
+    if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = i.Position - dragStart
+        mainGui.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-------------------------------------
+-- UNLOCK KEY SYSTEM
+-------------------------------------
+
+keyBtn.MouseButton1Click:Connect(function()
+    if keyBox.Text == KEY then
+        keyFrame:Destroy()
+        mainGui.Visible = true
+    else
+        keyBox.Text = "Get The Wrong Key Eh?"
+        keyBox.PlaceholderText = "Wrong key!"
+        keyBox.PlaceholderColor3 = Color3.fromRGB(255,100,100)
+    end
+end)
+
+-------------------------------------
+-- TOP UI + TABS
+-------------------------------------
+
+local title = Instance.new("TextLabel", mainGui)
+title.Size = UDim2.new(1, -40, 0, 30)
+title.Position = UDim2.new(0, 10, 0, 5)
+title.BackgroundTransparency = 1
+title.Text = "🌀 The Void Hub | Made By Fire-Slasher"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.TextColor3 = Color3.fromRGB(170,170,255)
+
+local close = Instance.new("TextButton", mainGui)
+close.Size = UDim2.new(0, 30, 0, 30)
+close.Position = UDim2.new(1, -40, 0, 5)
+close.BackgroundTransparency = 1
+close.Text = "X"
+close.TextColor3 = Color3.fromRGB(255,70,70)
+
+local minimized = false
+
+close.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        mainGui.Size = UDim2.new(0,40,0,40)
+        title.Visible = false
+        close.Text = "►"
+    else
+        mainGui.Size = UDim2.new(0,420,0,300)
+        title.Visible = true
+        close.Text = "X"
+    end
+end)
+
+
+-------------------------------------
+-- TAB BUTTONS
+-------------------------------------
+
+local function makeTab(name, x)
+    local b = Instance.new("TextButton", mainGui)
+    b.Size = UDim2.new(0,100,0,30)
+    b.Position = UDim2.new(0, x, 0, 45)
+    b.Text = name
+    b.BackgroundColor3 = Color3.fromRGB(30,30,50)
+    b.TextColor3 = Color3.fromRGB(255,255,255)
+    return b
+end
+
+local tabMain = makeTab("Main", 10)
+local tabExec = makeTab("Executor", 120)
+local tabSearch = makeTab("Search", 230)
+
+local mainFrame = Instance.new("Frame", mainGui)
+mainFrame.Size = UDim2.new(1,-20,1,-90)
+mainFrame.Position = UDim2.new(0,10,0,80)
+mainFrame.BackgroundTransparency = 1
+
+local execFrame = mainFrame:Clone()
+execFrame.Parent = mainGui
+execFrame.Visible = false
+
+local searchFrame = mainFrame:Clone()
+searchFrame.Parent = mainGui
+searchFrame.Visible = false
+
+local function switch(tab)
+    mainFrame.Visible = false
+    execFrame.Visible = false
+    searchFrame.Visible = false
+    tab.Visible = true
+end
+
+tabMain.MouseButton1Click:Connect(function() switch(mainFrame) end)
+tabExec.MouseButton1Click:Connect(function() switch(execFrame) end)
+tabSearch.MouseButton1Click:Connect(function() switch(searchFrame) end)
+
+
+-------------------------------------
+-- MAIN FEATURES
+-------------------------------------
+
+local wsBox = Instance.new("TextBox", mainFrame)
+wsBox.Size = UDim2.new(0,120,0,30)
+wsBox.Position = UDim2.new(0,0,0,0)
+wsBox.PlaceholderText = "WalkSpeed"
+wsBox.BackgroundColor3 = Color3.fromRGB(40,40,60)
+wsBox.TextColor3 = Color3.fromRGB(255,255,255)
+
+local jpBox = wsBox:Clone()
+jpBox.Parent = mainFrame
+jpBox.Position = UDim2.new(0,0,0,40)
+jpBox.PlaceholderText = "JumpPower"
+
+wsBox.FocusLost:Connect(function()
+    local n = tonumber(wsBox.Text)
+    if n then game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = n end
+end)
+
+jpBox.FocusLost:Connect(function()
+    local n = tonumber(jpBox.Text)
+    if n then game.Players.LocalPlayer.Character.Humanoid.JumpPower = n end
+end)
+
+
+------------------------
+-- INFINITE JUMP
+------------------------
+
+local infJump = false
+
+local btnInf = Instance.new("TextButton", mainFrame)
+btnInf.Size = UDim2.new(0,120,0,30)
+btnInf.Position = UDim2.new(0,0,0,80)
+btnInf.Text = "Infinite Jump: OFF"
+
+btnInf.MouseButton1Click:Connect(function()
+    infJump = not infJump
+    btnInf.Text = "Infinite Jump: " .. (infJump and "ON" or "OFF")
+end)
+
+uis.JumpRequest:Connect(function()
+    if infJump then
+        local h = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        h:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+
+------------------------
+-- NOCLIP
+------------------------
+
+local noclip = false
+
+local btnNoclip = btnInf:Clone()
+btnNoclip.Parent = mainFrame
+btnNoclip.Position = UDim2.new(0,0,0,120)
+btnNoclip.Text = "Noclip: OFF"
+
+btnNoclip.MouseButton1Click:Connect(function()
+    noclip = not noclip
+    btnNoclip.Text = "Noclip: " .. (noclip and "ON" or "OFF")
+end)
+
+game:GetService("RunService").Stepped:Connect(function()
+    if noclip then
+        for _,v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = false
+            end
+        end
+    end
+end)
+
+------------------------
+-- REAL WORKING FLY
+------------------------
+
+local fly = false
+local flySpeed = 50
+local HRP = nil
+
+local btnFly = btnInf:Clone()
+btnFly.Parent = mainFrame
+btnFly.Position = UDim2.new(0,0,0,160)
+btnFly.Text = "Fly: OFF"
+
+btnFly.MouseButton1Click:Connect(function()
+    fly = not fly
+    btnFly.Text = "Fly: " .. (fly and "ON" or "OFF")
+
+    HRP = game.Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+
+    if fly then
+        local bv = Instance.new("BodyVelocity", HRP)
+        bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+        bv.Velocity = Vector3.zero
+
+        task.spawn(function()
+            while fly do
+                local dir = Vector3.zero
+                if uis:IsKeyDown(Enum.KeyCode.W) then dir += HRP.CFrame.LookVector end
+                if uis:IsKeyDown(Enum.KeyCode.S) then dir -= HRP.CFrame.LookVector end
+                if uis:IsKeyDown(Enum.KeyCode.A) then dir -= HRP.CFrame.RightVector end
+                if uis:IsKeyDown(Enum.KeyCode.D) then dir += HRP.CFrame.RightVector end
+
+                bv.Velocity = dir * flySpeed
+                task.wait()
+            end
+        end)
+    else
+        if HRP:FindFirstChild("BodyVelocity") then
+            HRP.BodyVelocity:Destroy()
+        end
+    end
+end)
+
+
+-------------------------------------
+-- EXECUTOR
+-------------------------------------
+
+local execBox = Instance.new("TextBox", execFrame)
+execBox.MultiLine = true
+execBox.Size = UDim2.new(1,-20,1,-50)
+execBox.Position = UDim2.new(0,10,0,10)
+execBox.BackgroundColor3 = Color3.fromRGB(30,30,50)
+execBox.TextColor3 = Color3.fromRGB(255,255,255)
+execBox.Text = "-- paste script here"
+
+local execRun = Instance.new("TextButton", execFrame)
+execRun.Size = UDim2.new(1,-20,0,30)
+execRun.Position = UDim2.new(0,10,1,-40)
+execRun.Text = "Execute"
+
+execRun.MouseButton1Click:Connect(function()
+    loadstring(execBox.Text)()
+end)
+
+
+-------------------------------------
+-- SEARCH SCRIPT (AUTO COPY)
+-------------------------------------
+
+local searchBox = Instance.new("TextBox", searchFrame)
+searchBox.Size = UDim2.new(0,200,0,30)
+searchBox.Position = UDim2.new(0,0,0,0)
+searchBox.PlaceholderText = "Search script..."
+searchBox.TextColor3 = Color3.fromRGB(255,255,255)
+searchBox.BackgroundColor3 = Color3.fromRGB(40,40,60)
+
+local searchBtn = Instance.new("TextButton", searchFrame)
+searchBtn.Size = UDim2.new(0,100,0,30)
+searchBtn.Position = UDim2.new(0,210,0,0)
+searchBtn.Text = "Search"
+
+local status = Instance.new("TextLabel", searchFrame)
+status.Size = UDim2.new(1,-10,1,-40)
+status.Position = UDim2.new(0,5,0,40)
+status.TextColor3 = Color3.fromRGB(255,255,255)
+status.TextWrapped = true
+status.Text = "Result will appear here..."
+
+searchBtn.MouseButton1Click:Connect(function()
+    local query = searchBox.Text
+    local raw = game:HttpGet("https://scriptblox.com/api/script/search?q="..query)
+    local data = game:GetService("HttpService"):JSONDecode(raw)
+
+    if data.result and data.result.scripts and #data.result.scripts > 0 then
+        local scriptData = data.result.scripts[1] -- top result
+        local link = scriptData.script
+        local final = "loadstring(game:HttpGet('"..link.."'))()"
+
+        execBox.Text = final
+        status.Text = "Copied & moved to executor!\nScript: "..scriptData.title
+
+        -- copy to clipboard (synapse / script-ware / krnl)
+        if setclipboard then
+            setclipboard(final)
+        end
+    else
+        status.Text = "Script not found!"
+    end
+end)
+
